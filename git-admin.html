@@ -7652,7 +7652,7 @@ window.SALU_ADMIN_DRAFT_READY=new Promise(resolve=>{window.SALU_RESOLVE_DRAFT_RE
     $('cmsPublicUrl').value=e.siteUrl||C.meta.home.canonical;
   }
   function savePage(){
-    try{const e=editor();for(const input of $('cmsPageFields').querySelectorAll('[data-cms-field]')){const f=C.fields[input.dataset.cmsField],value=input.value.trim(),map=e[f.kind==='link'?'links':'texts'];if(f.kind==='link'&&value)global.SaluCMS.safeUrl(value);if(value===f.value)delete map[f.id];else map[f.id]=value;}
+    try{const e=editor();for(const input of $('cmsPageFields').querySelectorAll('[data-cms-field]')){const f=C.fields[input.dataset.cmsField],value=input.value.trim(),map=e[f.kind==='link'?'links':'texts'];if(f.kind==='link'&&value)global.SaluCMS.safeUrl(value);if(value===f.value&&!Object.prototype.hasOwnProperty.call(map,f.id))continue;map[f.id]=value;}
       const page=$('cmsPageSelect').value;
       if(page!=='shared'){const title=$('cmsSeoTitle').value.trim(),desc=$('cmsSeoDesc').value.trim();if(!title||!desc)throw new Error('Page title and search description are required.');e.pageMeta[page]={title,desc};}
       commit(e,'Page content updated');output('cmsPageOut','Draft saved. Use Publish Live to update the public website.');
@@ -7697,7 +7697,7 @@ window.SALU_ADMIN_DRAFT_READY=new Promise(resolve=>{window.SALU_RESOLVE_DRAFT_RE
   document.addEventListener('change',async event=>{const input=event.target;if(!input.dataset.cmsImageUpload||!input.files[0])return;try{const value=await imageData(input.files[0]),e=editor();e.images[input.dataset.cmsImageUpload]=value;commit(e,'Website image updated');output('cmsPageOut',(global.SaluFiles.lastReport?.summary||'Image ready.')+' · Image saved in the draft. Publish Live to update it.');}catch(x){output('cmsPageOut',x.message,true);}});
   document.addEventListener('click',event=>{
     const b=event.target.closest('button');if(!b)return;let e=editor(),changed=false;
-    if(b.dataset.cmsReset){const f=C.fields[b.dataset.cmsReset];delete e[f.kind==='link'?'links':'texts'][f.id];changed=true;}
+    if(b.dataset.cmsReset){const f=C.fields[b.dataset.cmsReset];e[f.kind==='link'?'links':'texts'][f.id]=f.value;changed=true;}
     if(b.dataset.cmsImageReset){delete e.images[b.dataset.cmsImageReset];changed=true;}
     if(b.dataset.cmsImageUrl){try{const id=b.dataset.cmsImageUrl,url=$('cmsimg-'+id).value.trim();if(!/^https?:\/\//.test(url))throw new Error('Use an HTTPS image URL or upload an image.');e.images[id]=global.SaluCMS.safeUrl(url,true);changed=true;}catch(x){output('cmsPageOut',x.message,true);}}
     if(b.dataset.landingEdit){editCard(b.dataset.landingEdit);return;}
@@ -8229,7 +8229,7 @@ if(!list.length){var sc=document.createElement('script');sc.src='https://salucom
     var e = ed();
     Object.keys(MAP).forEach(function (k) {
       var v = String(values[k] == null ? '' : values[k]).trim(); if (!v) v = orig(k);
-      MAP[k].forEach(function (id) { if (v === C().fields[id].value) delete e.texts[id]; else e.texts[id] = v; });
+      MAP[k].forEach(function (id) { e.texts[id] = v; }); /* always explicit: the live page already contains the old text */
     });
     g.SaluAdminBridge.setEditor(e); g.SaluAdminBridge.save('Founder details updated');
   }
