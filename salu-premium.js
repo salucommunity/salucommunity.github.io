@@ -114,7 +114,6 @@
 
  /* ---- Aggregate calculator: Main / 1st / 2nd / 3rd department choice with expected admission chance ---- */
  var CALC_DEPTS=[["BS Archaeology", 49.99], ["BS Biochemistry", 54.66], ["BS Botany", 57.55], ["BBA", 57.02], ["BS Accounting & Finance", 55.99], ["BS Chemistry", 58.46], ["BS Computer Science", 62.69], ["BS Information Technology", 60.23], ["BS Software Engineering", 57.62], ["BS Economics", 48.02], ["BS English Language & Literature", 60.34], ["BS Geography", 48.02], ["BS Banking & Finance", 47.48], ["BS Commerce", 50.51], ["BS International Relations", 48.13], ["BS Peace & Conflict Studies", 53.86], ["BS Islamic Studies", 51.21], ["BS Mathematics", 51.74], ["BS Media & Communication Studies", 48.56], ["BS Microbiology", 56.06], ["BS Pakistan Studies", 56.21], ["Pharm D", 64.05], ["BS Physics", 54.39], ["BS Political Science", 43.54], ["BS Public Administration", 46.22], ["BS Sindhi", 52.19], ["BS Sociology", 48.67], ["BS Special Education", 47.82], ["BS Statistics", 54.0], ["BA-LLB", 57.27], ["B.Ed (Hons) Elementary", 56.11], ["BS Urdu", 51.13], ["BS Zoology", 60.1]];
- window.SALU_CLOSING=CALC_DEPTS;
  var CALC_LABELS=['1st choice (Main choice)','2nd choice','3rd choice','4th choice'];
  function chanceOf(agg,close){var z=(agg-close+0.8)/1.7,p=100/(1+Math.exp(-z));return Math.max(1,Math.min(99,Math.round(p)));}
  function chanceLevel(p){return p>=85?['Very high','vh']:p>=65?['High','h']:p>=40?['Moderate','m']:p>=15?['Low','l']:['Very low','vl'];}
@@ -153,19 +152,9 @@
  }
  /* ---- remove the retired Jobs Hub widget from cached pages ---- */
  function cleanup(){var j=document.getElementById('saluJobsShortcut');if(j)j.remove();}
- /* ---- SSC (Student Society Center) in the menu ---- */
- function sscLink(){
-  var panel=document.getElementById('panel');if(!panel||panel.querySelector('a[href="ssc.html"]'))return;
-  var groups=panel.querySelectorAll('.pg'),box=groups[groups.length-1];if(!box)return;
-  var s=document.createElement('a');s.href='ssc.html';
-  s.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 2l3 6 6.5.9-4.7 4.5 1.1 6.5L12 16.8 6.1 19.9l1.1-6.5L2.5 8.9 9 8z"></path></svg><span>SSC</span>';
-  box.appendChild(s);
- }
  function init(){
-  cleanup();waFab();paperCards();repLink();sscLink();tickerLabel();statsSection();teamPage();calcChoices();(function(){var pn=document.getElementById('panel');if(pn&&window.MutationObserver)new MutationObserver(function(){repLink();sscLink();}).observe(pn,{childList:true});window.addEventListener('load',function(){repLink();sscLink();});})();announcePopup();
+  cleanup();waFab();paperCards();repLink();tickerLabel();statsSection();teamPage();calcChoices();(function(){var pn=document.getElementById('panel');if(pn&&window.MutationObserver)new MutationObserver(repLink).observe(pn,{childList:true});window.addEventListener('load',repLink);})();announcePopup();
   window.addEventListener('load',cleanup);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
- /* AI assistant on every page (the widget guards against loading twice) */
- (function(){try{if(window.__saluAI2||window.__saluAILoading||document.getElementById('loginGate'))return;window.__saluAILoading=1;var s=document.createElement('script');s.src='salu-ai-widget.js';s.defer=true;document.head.appendChild(s);}catch(e){}})();
 })();
